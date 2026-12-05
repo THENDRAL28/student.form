@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourseEnroll+ | Semester Course Registration</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .app-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .logo-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.5px;
+    }
+
+    .app-header h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .app-header p {
+      color: var(--text-muted);
+    }
+
+    /* Step Indicator */
+    .step-bar {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .step-pill {
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: var(--text-muted);
+    }
+
+    .step-pill.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .step-pill.completed {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    /* CSS Grid Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* Flexbox Form Rows */
+    .input-group-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1rem;
+    }
+
+    .field-label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"],
+    select {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Course Cards */
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    .course-item {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+
+    .course-item:hover {
+      border-color: var(--primary);
+      background-color: #f8fafc;
+    }
+
+    .course-item.selected {
+      border-color: var(--primary);
+      background-color: #eff6ff;
+    }
+
+    .course-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .course-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .course-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .course-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .credit-badge {
+      background: #dbeafe;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Summary Section */
+    .summary-section {
+      position: sticky;
+      top: 1.5rem;
+    }
+
+    .credit-meter-box {
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 1.5rem;
+    }
+
+    .credit-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .credit-count {
+      color: var(--primary);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .credit-hint {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .selected-list-box h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .selected-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .selected-list li {
+      background: #f8fafc;
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      border-left: 3px solid var(--primary);
+      font-size: 0.88rem;
+    }
+
+    .selected-list li.empty-state {
+      border-left-color: var(--border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.8rem;
+      min-height: 1.1rem;
+      margin-top: 0.2rem;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      padding: 0.7rem 1.4rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    /* Second Page: Confirmation Slip */
+    .confirmation-page {
+      max-width: 750px;
+      margin: 0 auto;
+    }
+
+    .success-banner {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .success-icon {
+      width: 60px;
+      height: 60px;
+      background: #dcfce7;
+      color: var(--success);
+      font-size: 2rem;
+      font-weight: bold;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 0.75rem;
+    }
+
+    .student-details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      background: #f8fafc;
+      padding: 1.25rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 1.5rem;
+    }
+
+    .detail-item span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .detail-item strong {
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.5rem;
+    }
+
+    .receipt-table th,
+    .receipt-table td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.92rem;
+    }
+
+    .receipt-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .receipt-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 1rem;
+      border-top: 2px solid #e2e8f0;
+    }
+
+    @media (max-width: 768px) {
+      .main-grid,
+      .student-details-grid {
+        grid-template-columns: 1fr;
+      }
+      .input-group-row {
+        flex-direction: column;
+        gap: 0;
+      }
+      .receipt-footer {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="logo-badge">CourseEnroll+</div>
+      <h1>Semester Course Registration</h1>
+      <p>Select your subjects, verify your schedule, and confirm your credits.</p>
+    </header>
+
+    <!-- Step Indicator -->
+    <div class="step-bar">
+      <div class="step-pill active" id="step1Pill">1. Course Selection</div>
+      <div class="step-pill" id="step2Pill">2. Registration Confirmation</div>
+    </div>
+
+    <!-- PAGE 1: REGISTRATION FORM -->
+    <main class="main-grid" id="page1">
+      <section class="card form-section">
+        <h2>Student & Course Details</h2>
+        <form id="enrollForm" novalidate>
+          <div class="input-group-row">
+            <div class="form-group">
+              <label class="field-label" for="studentName">Full Name *</label>
+              <input type="text" id="studentName" placeholder="e.g., Aarav Sharma" />
+              <small class="error-msg" id="nameError"></small>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="rollNumber">Roll Number *</label>
+              <input type="text" id="rollNumber" placeholder="e.g., 24CS101" />
+              <small class="error-msg" id="rollError"></small>
+            </div>
+          </div>
+
+          <div class="input-group-row">
+            <div class="form-group">
+              <label class="field-label" for="department">Department *</label>
+              <select id="department">
+                <option value="">-- Select Department --</option>
+                <option value="CSE">Computer Science & Engineering</option>
+                <option value="ECE">Electronics & Communication</option>
+                <option value="IT">Information Technology</option>
+                <option value="AIDS">AI & Data Science</option>
+              </select>
+              <small class="error-msg" id="deptError"></small>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="preferredSlot">Preferred Lab/Tutorial Shift *</label>
+              <select id="preferredSlot">
+                <option value="">-- Select Shift --</option>
+                <option value="Morning (9:00 AM - 12:00 PM)">Morning (9:00 AM - 12:00 PM)</option>
+                <option value="Afternoon (1:30 PM - 4:30 PM)">Afternoon (1:30 PM - 4:30 PM)</option>
+              </select>
+              <small class="error-msg" id="slotError"></small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="field-label">Select Subjects (Min: 12 Credits, Max: 20 Credits) *</span>
+            <div class="course-list" id="courseList">
+              
+              <label class="course-item" for="chk_CS301">
+                <input type="checkbox" id="chk_CS301" class="course-checkbox" value="CS301" data-name="Data Structures & Algorithms" data-credits="4" data-schedule="Mon & Wed | 9:00 AM" />
+                <div class="course-info">
+                  <span class="course-title">CS301: Data Structures & Algorithms</span>
+                  <span class="course-meta">Schedule: Mon & Wed | 9:00 AM</span>
+                </div>
+                <span class="credit-badge">4 Credits</span>
+              </label>
+
+              <label class="course-item" for="chk_CS302">
+                <input type="checkbox" id="chk_CS302" class="course-checkbox" value="CS302" data-name="Database Management Systems" data-credits="4" data-schedule="Tue & Thu | 10:00 AM" />
+                <div class="course-info">
+                  <span class="course-title">CS302: Database Management Systems</span>
+                  <span class="course-meta">Schedule: Tue & Thu | 10:00 AM</span>
+                </div>
+                <span class="credit-badge">4 Credits</span>
+              </label>
+
+              <label class="course-item" for="chk_CS303">
+                <input type="checkbox" id="chk_CS303" class="course-checkbox" value="CS303" data-name="Web Technologies & React" data-credits="3" data-schedule="Mon & Fri | 11:00 AM" />
+                <div class="course-info">
+                  <span class="course-title">CS303: Web Technologies & React</span>
+                  <span class="course-meta">Schedule: Mon & Fri | 11:00 AM</span>
+                </div>
+                <span class="credit-badge">3 Credits</span>
+              </label>
+
+              <label class="course-item" for="chk_CS304">
+                <input type="checkbox" id="chk_CS304" class="course-checkbox" value="CS304" data-name="Operating Systems" data-credits="4" data-schedule="Wed & Fri | 2:00 PM" />
+                <div class="course-info">
+                  <span class="course-title">CS304: Operating Systems</span>
+                  <span class="course-meta">Schedule: Wed & Fri | 2:00 PM</span>
+                </div>
+                <span class="credit-badge">4 Credits</span>
+              </label>
+
+              <label class="course-item" for="chk_MA301">
+                <input type="checkbox" id="chk_MA301" class="course-checkbox" value="MA301" data-name="Discrete Mathematics" data-credits="3" data-schedule="Tue & Thu | 2:00 PM" />
+                <div class="course-info">
+                  <span class="course-title">MA301: Discrete Mathematics</span>
+                  <span class="course-meta">Schedule: Tue & Thu | 2:00 PM</span>
+                </div>
+                <span class="credit-badge">3 Credits</span>
+              </label>
+
+              <label class="course-item" for="chk_HS301">
+                <input type="checkbox" id="chk_HS301" class="course-checkbox" value="HS301" data-name="Professional Ethics & Communication" data-credits="2" data-schedule="Fri | 3:30 PM" />
+                <div class="course-info">
+                  <span class="course-title">HS301: Professional Ethics & Communication</span>
+                  <span class="course-meta">Schedule: Fri | 3:30 PM</span>
+                </div>
+                <span class="credit-badge">2 Credits</span>
+              </label>
+
+            </div>
+            <small class="error-msg" id="courseError"></small>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="clearBtn">Clear Form</button>
+            <button type="submit" class="btn btn-primary">Confirm & Go to Next Page →</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Live Credit & Schedule Summary -->
+      <aside class="card summary-section">
+        <h2>Registration Summary</h2>
+        <div class="credit-meter-box">
+          <div class="credit-header">
+            <span>Total Credits Selected</span>
+            <span id="totalCreditsDisplay" class="credit-count">0 / 20</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="creditProgress"></div>
+          </div>
+          <p class="credit-hint" id="creditStatusText">Select at least 12 more credit(s).</p>
+        </div>
+
+        <div class="selected-list-box">
+          <h3 id="selectedHeading">Selected Schedule (0)</h3>
+          <ul id="selectedCoursesList" class="selected-list">
+            <li class="empty-state">No subjects selected yet.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <!-- PAGE 2: CONFIRMATION & RECEIPT PAGE -->
+    <section class="card confirmation-page hidden" id="page2">
+      <div class="success-banner">
+        <div class="success-icon">✓</div>
+        <h2>Course Registration Confirmed!</h2>
+        <p style="color: #64748b;">Reference ID: <strong id="refIdDisplay"></strong></p>
+      </div>
+
+      <div class="student-details-grid">
+        <div class="detail-item">
+          <span>Student Name</span>
+          <strong id="dispName"></strong>
+        </div>
+        <div class="detail-item">
+          <span>Roll Number</span>
+          <strong id="dispRoll"></strong>
+        </div>
+        <div class="detail-item">
+          <span>Department</span>
+          <strong id="dispDept"></strong>
+        </div>
+        <div class="detail-item">
+          <span>Preferred Shift</span>
+          <strong id="dispSlot"></strong>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 0.75rem; font-size: 1.05rem;">Enrolled Courses & Timetable</h3>
+      <table class="receipt-table">
+        <thead>
+          <tr>
+            <th>Course Code</th>
+            <th>Subject Name</th>
+            <th>Schedule</th>
+            <th>Credits</th>
+          </tr>
+        </thead>
+        <tbody id="receiptTableBody"></tbody>
+      </table>
+
+      <div class="receipt-footer">
+        <button type="button" class="btn btn-secondary" id="backBtn">← Back to Edit Courses</button>
+        <div style="display: flex; gap: 0.75rem;">
+          <button type="button" class="btn btn-secondary" onclick="window.print()">Print Slip</button>
+          <button type="button" class="btn btn-primary" id="newRegBtn">New Registration</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const MIN_CREDITS = 12;
+    const MAX_CREDITS = 20;
+
+    const checkboxes = document.querySelectorAll('.course-checkbox');
+
+    checkboxes.forEach((box) => {
+      box.addEventListener('change', function () {
+        this.closest('.course-item').classList.toggle('selected', this.checked);
+        updateSummary();
+      });
+    });
+
+    function updateSummary() {
+      let totalCredits = 0;
+      const selected = [];
+
+      checkboxes.forEach((box) => {
+        if (box.checked) {
+          const credits = parseInt(box.dataset.credits, 10);
+          totalCredits += credits;
+          selected.push({
+            code: box.value,
+            name: box.dataset.name,
+            credits: credits,
+            schedule: box.dataset.schedule
+          });
+        }
+      });
+
+      document.getElementById('totalCreditsDisplay').textContent = `${totalCredits} / ${MAX_CREDITS}`;
+      const percentage = Math.min((totalCredits / MAX_CREDITS) * 100, 100);
+      const progressFill = document.getElementById('creditProgress');
+      const statusText = document.getElementById('creditStatusText');
+
+      progressFill.style.width = `${percentage}%`;
+
+      if (totalCredits > MAX_CREDITS) {
+        progressFill.style.backgroundColor = '#dc2626';
+        statusText.textContent = `Maximum limit exceeded by ${totalCredits - MAX_CREDITS} credit(s).`;
+        statusText.style.color = '#dc2626';
+      } else if (totalCredits >= MIN_CREDITS) {
+        progressFill.style.backgroundColor = '#16a34a';
+        statusText.textContent = 'Credit requirement satisfied!';
+        statusText.style.color = '#16a34a';
+      } else {
+        progressFill.style.backgroundColor = '#1e40af';
+        statusText.textContent = `Select at least ${MIN_CREDITS - totalCredits} more credit(s).`;
+        statusText.style.color = '#64748b';
+      }
+
+      document.getElementById('selectedHeading').textContent = `Selected Schedule (${selected.length})`;
+      const listEl = document.getElementById('selectedCoursesList');
+      listEl.innerHTML = '';
+
+      if (selected.length === 0) {
+        listEl.innerHTML = '<li class="empty-state">No subjects selected yet.</li>';
+      } else {
+        selected.forEach((course) => {
+          const li = document.createElement('li');
+          li.innerHTML = `<strong>${course.code}</strong>: ${course.name} (${course.credits} Cr)<br><small>${course.schedule}</small>`;
+          listEl.appendChild(li);
+        });
+      }
+
+      return { totalCredits, selected };
+    }
+
+    function goToPage(pageNumber) {
+      const page1 = document.getElementById('page1');
+      const page2 = document.getElementById('page2');
+      const step1Pill = document.getElementById('step1Pill');
+      const step2Pill = document.getElementById('step2Pill');
+
+      if (pageNumber === 1) {
+        page1.classList.remove('hidden');
+        page2.classList.add('hidden');
+        step1Pill.className = 'step-pill active';
+        step2Pill.className = 'step-pill';
+      } else {
+        page1.classList.add('hidden');
+        page2.classList.remove('hidden');
+        step1Pill.className = 'step-pill completed';
+        step2Pill.className = 'step-pill active';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('enrollForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      document.querySelectorAll('.error-msg').forEach((el) => (el.textContent = ''));
+
+      const name = document.getElementById('studentName').value.trim();
+      const roll = document.getElementById('rollNumber').value.trim();
+      const dept = document.getElementById('department').value;
+      const slot = document.getElementById('preferredSlot').value;
+      const { totalCredits, selected } = updateSummary();
+
+      let isValid = true;
+
+      if (name.length < 3) {
+        document.getElementById('nameError').textContent = 'Please enter a valid full name.';
+        isValid = false;
+      }
+      if (!/^[a-zA-Z0-9]{4,12}$/.test(roll)) {
+        document.getElementById('rollError').textContent = 'Enter a valid alphanumeric roll number (e.g., 24CS101).';
+        isValid = false;
+      }
+      if (!dept) {
+        document.getElementById('deptError').textContent = 'Please select your department.';
+        isValid = false;
+      }
+      if (!slot) {
+        document.getElementById('slotError').textContent = 'Please choose a preferred shift.';
+        isValid = false;
+      }
+      if (totalCredits < MIN_CREDITS || totalCredits > MAX_CREDITS) {
+        document.getElementById('courseError').textContent = `Total credits must be between ${MIN_CREDITS} and ${MAX_CREDITS} (currently ${totalCredits}).`;
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      document.getElementById('refIdDisplay').textContent = 'CE-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('dispName').textContent = name;
+      document.getElementById('dispRoll').textContent = roll.toUpperCase();
+      document.getElementById('dispDept').textContent = dept;
+      document.getElementById('dispSlot').textContent = slot;
+
+      const tbody = document.getElementById('receiptTableBody');
+      tbody.innerHTML = selected
+        .map(
+          (c) => `
+          <tr>
+            <td><strong>${c.code}</strong></td>
+            <td>${c.name}</td>
+            <td>${c.schedule}</td>
+            <td>${c.credits}</td>
+          </tr>`
+        )
+        .join('') +
+        `<tr style="background: #f8fafc; font-weight: bold;">
+          <td colspan="3" style="text-align: right;">Total Registered Credits:</td>
+          <td style="color: var(--primary);">${totalCredits}</td>
+        </tr>`;
+
+      goToPage(2);
+    });
+
+    function resetForm() {
+      document.getElementById('enrollForm').reset();
+      document.querySelectorAll('.course-item').forEach((card) => card.classList.remove('selected'));
+      document.querySelectorAll('.error-msg').forEach((el) => (el.textContent = ''));
+      updateSummary();
+    }
+
+    document.getElementById('clearBtn').addEventListener('click', resetForm);
+    document.getElementById('backBtn').addEventListener('click', () => goToPage(1));
+    document.getElementById('newRegBtn').addEventListener('click', () => {
+      resetForm();
+      goToPage(1);
+    });
+  </script>
+</body>
+</html>]<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourseEnroll+ | Semester Course Registration</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .app-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .logo-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.5px;
+    }
+
+    .app-header h1 {
+      font-size: 1.85rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .app-header p {
+      color: var(--text-muted);
+    }
+
+    /* Step Indicator */
+    .step-bar {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .step-pill {
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: var(--text-muted);
+    }
+
+    .step-pill.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .step-pill.completed {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    /* CSS Grid Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* Flexbox Form Rows */
+    .input-group-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1rem;
+    }
+
+    .field-label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"],
+    select {
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Course Cards */
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    .course-item {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+
+    .course-item:hover {
+      border-color: var(--primary);
+      background-color: #f8fafc;
+    }
+
+    .course-item.selected {
+      border-color: var(--primary);
+      background-color: #eff6ff;
+    }
+
+    .course-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .course-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .course-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .course-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .credit-badge {
+      background: #dbeafe;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Summary Section */
+    .summary-section {
+      position: sticky;
+      top: 1.5rem;
+    }
+
+    .credit-meter-box {
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 1.5rem;
+    }
+
+    .credit-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .credit-count {
+      color: var(--primary);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .credit-hint {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .selected-list-box h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .selected-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .selected-list li {
+      background: #f8fafc;
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      border-left: 3px solid var(--primary);
+      font-size: 0.88rem;
+    }
+
+    .selected-list li.empty-state {
+      border-left-color: var(--border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.8rem;
+      min-height: 1.1rem;
+      margin-top: 0.2rem;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      padding: 0.7rem 1.4rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    /* Second Page: Confirmation Slip */
+    .confirmation-page {
+      max-width: 750px;
+      margin: 0 auto;
+    }
+
+    .success-banner {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .success-icon {
+      width: 60px;
+      height: 60px;
+      background: #dcfce7;
+      color: var(--success);
+      font-size: 2rem;
+      font-weight: bold;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 0.75rem;
+    }
+
+    .student-details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      background: #f8fafc;
+      padding: 1.25rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 1.5rem;
+    }
+
+    .detail-item span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .detail-item strong {
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.5rem;
+    }
+
+    .receipt-table th,
+    .receipt-table td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.92rem;
+    }
+
+    .receipt-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .receipt-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 1rem;
+      border-top: 2px solid #e2e8f0;
+    }
+
+    @media (max-width: 768px) {
+      .main-grid,
+      .student-details-grid {
+        grid-template-columns: 1fr;
+      }
+      .input-group-row {
+        flex-direction: column;
+        gap: 0;
+      }
+      .receipt-footer {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="logo-badge">CourseEnroll+</div>
+      <h1>Semester Course Registration</h1>
+      <p>Select your subjects, verify your schedule, and confirm your credits.</p>
+    </header>
+
+    <!-- Step Indicator -->
+    <div class="step-bar">
+      <div class="step-pill active" id="step1Pill">1. Course Selection</div>
+      <div class="step-pill" id="step2Pill">2. Registration Confirmation</div>
+    </div>
+
+    <!-- PAGE 1: REGISTRATION FORM -->
+    <main class="main-grid" id="page1">
+      <section class="card form-section">
+        <h2>Student & Course Details</h2>
+        <form id="enrollForm" novalidate>
+          <div class="input-group-row">
+            <div class="form-group">
+              <label class="field-label" for="studentName">Full Name *</label>
+              <input type="text" id="studentName" placeholder="e.g., Aarav Sharma" />
+              <small class="error-msg" id="nameError"></small>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="rollNumber">Roll Number *</label>
+              <input type="text" id="rollNumber" placeholder="e.g., 24CS101" />
+              <small class="error-msg" id="rollError"></small>
+            </div>
+          </div>
+
+          <div class="input-group-row">
+            <div class="form-group">
+              <label class="field-label" for="department">Department *</label>
+              <select id="department">
+                <option value="">-- Select Department --</option>
+                <option value="CSE">Computer Science & Engineering</option>
+                <option value="ECE">Electronics & Communication</option>
+                <option value="IT">Information Technology</option>
+                <option value="AIDS">AI & Data Science</option>
+              </select>
+              <small class="error-msg" id="deptError"></small>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="preferredSlot">Preferred Lab/Tutorial Shift *</label>
+              <select id="preferredSlot">
+                <option value="">-- Select Shift --</option>
+                <option value="Morning (9:00 AM - 12:00 PM)">Morning (9:00 AM - 12:00 PM)</option>
+                <option value="Afternoon (1:30 PM - 4:30 PM)">Afternoon (1:30 PM - 4:30 PM)</option>
+              </select>
+              <small class="error-msg" id="slotError"></small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <span class="field-label">Select Subjects (Min: 12 Credits, Max: 20 Credits) *</span>
+            <div class="course-list" id="courseList">
+              
+              <label class="course-item" for="chk_CS301">
+                <input type="checkbox" id="chk_CS301" class="course-checkbox" value="CS301" data-name="Data Structures & Algorithms" data-credits="4" data-schedule="Mon & Wed | 9:00 AM" />
+                <div class="course-info">
+                  <span class="course-title">CS301: Data Structures & Algorithms</span>
+                  <span class="course-meta">Schedule: Mon & Wed | 9:00 AM</span>
+                </div>
+                <span class="credit-badge">4 Credits</span>
+              </label>
+
+              <label class="course-item" for="chk_CS302">
+                <input type="checkbox" id="chk_CS302" class="course-checkbox" value="CS302" data-name="Database Management Systems" data-credits="4" data-schedule="Tue & Thu | 10:00 AM" />
+                <div class="course-info">
+                  <span class="course-title">CS302: Database Management Systems</span>
+                  <span class="course-meta">Schedule: Tue & Thu | 10:00 AM</span>
+                </div>
+                <span class="credit-badge">4 Credits</span>
+              </label>
+
+              <label class="course-item" for="chk_CS303">
+                <input type="checkbox" id="chk_CS303" class="course-checkbox" value="CS303" data-name="Web Technologies & React" data-credits="3" data-schedule="Mon & Fri | 11:00 AM" />
+                <div class="course-info">
+                  <span class="course-title">CS303: Web Technologies & React</span>
+                  <span class="course-meta">Schedule: Mon & Fri | 11:00 AM</span>
+                </div>
+                <span class="credit-badge">3 Credits</span>
+              </label>
+
+              <label class="course-item" for="chk_CS304">
+                <input type="checkbox" id="chk_CS304" class="course-checkbox" value="CS304" data-name="Operating Systems" data-credits="4" data-schedule="Wed & Fri | 2:00 PM" />
+                <div class="course-info">
+                  <span class="course-title">CS304: Operating Systems</span>
+                  <span class="course-meta">Schedule: Wed & Fri | 2:00 PM</span>
+                </div>
+                <span class="credit-badge">4 Credits</span>
+              </label>
+
+              <label class="course-item" for="chk_MA301">
+                <input type="checkbox" id="chk_MA301" class="course-checkbox" value="MA301" data-name="Discrete Mathematics" data-credits="3" data-schedule="Tue & Thu | 2:00 PM" />
+                <div class="course-info">
+                  <span class="course-title">MA301: Discrete Mathematics</span>
+                  <span class="course-meta">Schedule: Tue & Thu | 2:00 PM</span>
+                </div>
+                <span class="credit-badge">3 Credits</span>
+              </label>
+
+              <label class="course-item" for="chk_HS301">
+                <input type="checkbox" id="chk_HS301" class="course-checkbox" value="HS301" data-name="Professional Ethics & Communication" data-credits="2" data-schedule="Fri | 3:30 PM" />
+                <div class="course-info">
+                  <span class="course-title">HS301: Professional Ethics & Communication</span>
+                  <span class="course-meta">Schedule: Fri | 3:30 PM</span>
+                </div>
+                <span class="credit-badge">2 Credits</span>
+              </label>
+
+            </div>
+            <small class="error-msg" id="courseError"></small>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="clearBtn">Clear Form</button>
+            <button type="submit" class="btn btn-primary">Confirm & Go to Next Page →</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right Column: Live Credit & Schedule Summary -->
+      <aside class="card summary-section">
+        <h2>Registration Summary</h2>
+        <div class="credit-meter-box">
+          <div class="credit-header">
+            <span>Total Credits Selected</span>
+            <span id="totalCreditsDisplay" class="credit-count">0 / 20</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="creditProgress"></div>
+          </div>
+          <p class="credit-hint" id="creditStatusText">Select at least 12 more credit(s).</p>
+        </div>
+
+        <div class="selected-list-box">
+          <h3 id="selectedHeading">Selected Schedule (0)</h3>
+          <ul id="selectedCoursesList" class="selected-list">
+            <li class="empty-state">No subjects selected yet.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <!-- PAGE 2: CONFIRMATION & RECEIPT PAGE -->
+    <section class="card confirmation-page hidden" id="page2">
+      <div class="success-banner">
+        <div class="success-icon">✓</div>
+        <h2>Course Registration Confirmed!</h2>
+        <p style="color: #64748b;">Reference ID: <strong id="refIdDisplay"></strong></p>
+      </div>
+
+      <div class="student-details-grid">
+        <div class="detail-item">
+          <span>Student Name</span>
+          <strong id="dispName"></strong>
+        </div>
+        <div class="detail-item">
+          <span>Roll Number</span>
+          <strong id="dispRoll"></strong>
+        </div>
+        <div class="detail-item">
+          <span>Department</span>
+          <strong id="dispDept"></strong>
+        </div>
+        <div class="detail-item">
+          <span>Preferred Shift</span>
+          <strong id="dispSlot"></strong>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 0.75rem; font-size: 1.05rem;">Enrolled Courses & Timetable</h3>
+      <table class="receipt-table">
+        <thead>
+          <tr>
+            <th>Course Code</th>
+            <th>Subject Name</th>
+            <th>Schedule</th>
+            <th>Credits</th>
+          </tr>
+        </thead>
+        <tbody id="receiptTableBody"></tbody>
+      </table>
+
+      <div class="receipt-footer">
+        <button type="button" class="btn btn-secondary" id="backBtn">← Back to Edit Courses</button>
+        <div style="display: flex; gap: 0.75rem;">
+          <button type="button" class="btn btn-secondary" onclick="window.print()">Print Slip</button>
+          <button type="button" class="btn btn-primary" id="newRegBtn">New Registration</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const MIN_CREDITS = 12;
+    const MAX_CREDITS = 20;
+
+    const checkboxes = document.querySelectorAll('.course-checkbox');
+
+    checkboxes.forEach((box) => {
+      box.addEventListener('change', function () {
+        this.closest('.course-item').classList.toggle('selected', this.checked);
+        updateSummary();
+      });
+    });
+
+    function updateSummary() {
+      let totalCredits = 0;
+      const selected = [];
+
+      checkboxes.forEach((box) => {
+        if (box.checked) {
+          const credits = parseInt(box.dataset.credits, 10);
+          totalCredits += credits;
+          selected.push({
+            code: box.value,
+            name: box.dataset.name,
+            credits: credits,
+            schedule: box.dataset.schedule
+          });
+        }
+      });
+
+      document.getElementById('totalCreditsDisplay').textContent = `${totalCredits} / ${MAX_CREDITS}`;
+      const percentage = Math.min((totalCredits / MAX_CREDITS) * 100, 100);
+      const progressFill = document.getElementById('creditProgress');
+      const statusText = document.getElementById('creditStatusText');
+
+      progressFill.style.width = `${percentage}%`;
+
+      if (totalCredits > MAX_CREDITS) {
+        progressFill.style.backgroundColor = '#dc2626';
+        statusText.textContent = `Maximum limit exceeded by ${totalCredits - MAX_CREDITS} credit(s).`;
+        statusText.style.color = '#dc2626';
+      } else if (totalCredits >= MIN_CREDITS) {
+        progressFill.style.backgroundColor = '#16a34a';
+        statusText.textContent = 'Credit requirement satisfied!';
+        statusText.style.color = '#16a34a';
+      } else {
+        progressFill.style.backgroundColor = '#1e40af';
+        statusText.textContent = `Select at least ${MIN_CREDITS - totalCredits} more credit(s).`;
+        statusText.style.color = '#64748b';
+      }
+
+      document.getElementById('selectedHeading').textContent = `Selected Schedule (${selected.length})`;
+      const listEl = document.getElementById('selectedCoursesList');
+      listEl.innerHTML = '';
+
+      if (selected.length === 0) {
+        listEl.innerHTML = '<li class="empty-state">No subjects selected yet.</li>';
+      } else {
+        selected.forEach((course) => {
+          const li = document.createElement('li');
+          li.innerHTML = `<strong>${course.code}</strong>: ${course.name} (${course.credits} Cr)<br><small>${course.schedule}</small>`;
+          listEl.appendChild(li);
+        });
+      }
+
+      return { totalCredits, selected };
+    }
+
+    function goToPage(pageNumber) {
+      const page1 = document.getElementById('page1');
+      const page2 = document.getElementById('page2');
+      const step1Pill = document.getElementById('step1Pill');
+      const step2Pill = document.getElementById('step2Pill');
+
+      if (pageNumber === 1) {
+        page1.classList.remove('hidden');
+        page2.classList.add('hidden');
+        step1Pill.className = 'step-pill active';
+        step2Pill.className = 'step-pill';
+      } else {
+        page1.classList.add('hidden');
+        page2.classList.remove('hidden');
+        step1Pill.className = 'step-pill completed';
+        step2Pill.className = 'step-pill active';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('enrollForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      document.querySelectorAll('.error-msg').forEach((el) => (el.textContent = ''));
+
+      const name = document.getElementById('studentName').value.trim();
+      const roll = document.getElementById('rollNumber').value.trim();
+      const dept = document.getElementById('department').value;
+      const slot = document.getElementById('preferredSlot').value;
+      const { totalCredits, selected } = updateSummary();
+
+      let isValid = true;
+
+      if (name.length < 3) {
+        document.getElementById('nameError').textContent = 'Please enter a valid full name.';
+        isValid = false;
+      }
+      if (!/^[a-zA-Z0-9]{4,12}$/.test(roll)) {
+        document.getElementById('rollError').textContent = 'Enter a valid alphanumeric roll number (e.g., 24CS101).';
+        isValid = false;
+      }
+      if (!dept) {
+        document.getElementById('deptError').textContent = 'Please select your department.';
+        isValid = false;
+      }
+      if (!slot) {
+        document.getElementById('slotError').textContent = 'Please choose a preferred shift.';
+        isValid = false;
+      }
+      if (totalCredits < MIN_CREDITS || totalCredits > MAX_CREDITS) {
+        document.getElementById('courseError').textContent = `Total credits must be between ${MIN_CREDITS} and ${MAX_CREDITS} (currently ${totalCredits}).`;
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      document.getElementById('refIdDisplay').textContent = 'CE-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('dispName').textContent = name;
+      document.getElementById('dispRoll').textContent = roll.toUpperCase();
+      document.getElementById('dispDept').textContent = dept;
+      document.getElementById('dispSlot').textContent = slot;
+
+      const tbody = document.getElementById('receiptTableBody');
+      tbody.innerHTML = selected
+        .map(
+          (c) => `
+          <tr>
+            <td><strong>${c.code}</strong></td>
+            <td>${c.name}</td>
+            <td>${c.schedule}</td>
+            <td>${c.credits}</td>
+          </tr>`
+        )
+        .join('') +
+        `<tr style="background: #f8fafc; font-weight: bold;">
+          <td colspan="3" style="text-align: right;">Total Registered Credits:</td>
+          <td style="color: var(--primary);">${totalCredits}</td>
+        </tr>`;
+
+      goToPage(2);
+    });
+
+    function resetForm() {
+      document.getElementById('enrollForm').reset();
+      document.querySelectorAll('.course-item').forEach((card) => card.classList.remove('selected'));
+      document.querySelectorAll('.error-msg').forEach((el) => (el.textContent = ''));
+      updateSummary();
+    }
+
+    document.getElementById('clearBtn').addEventListener('click', resetForm);
+    document.getElementById('backBtn').addEventListener('click', () => goToPage(1));
+    document.getElementById('newRegBtn').addEventListener('click', () => {
+      resetForm();
+      goToPage(1);
+    });
+  </script>
+</body>
+</html>]
